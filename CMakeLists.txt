@@ -21,14 +21,14 @@ if(NOT EXISTS "${NESRECOMP_ROM}")
     message(FATAL_ERROR "Set NESRECOMP_ROM to the original Monster Party (USA) ROM")
 endif()
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
-execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_usa_rom.py"
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${NESRECOMP_ROOT}/tools/verify_usa_rom.py"
     --rom "${NESRECOMP_ROM}" --crc 02B9E7C2 --mapper 1 --title "Monster Party"
     RESULT_VARIABLE _usa_rom_result)
 if(NOT _usa_rom_result EQUAL 0)
     message(FATAL_ERROR "The North American ROM profile is required for this build")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/tools/verify_usa_rom.py" "${NESRECOMP_ROM}")
+    "${NESRECOMP_ROOT}/tools/verify_usa_rom.py" "${NESRECOMP_ROM}")
 
 if(UNIX AND NOT APPLE AND NOT NESRECOMP_HEADLESS)
     find_package(SDL2 2.24 REQUIRED CONFIG)

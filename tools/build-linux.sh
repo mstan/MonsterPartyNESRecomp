@@ -25,6 +25,6 @@ export PYTHONDONTWRITEBYTECODE=1
 mkdir -p "$TMPDIR" "$XDG_CACHE_HOME"
 source "${NESRECOMP_ROOT:-$repo/nesrecomp}/tools/platform_common.sh"
 nes_configure_build "$repo" "$build" "" "$jobs" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DNESRECOMP_BACKEND=cycle -DNESRECOMP_PPU_IMPL=HLE -DNESRECOMP_ENABLE_TRACE=OFF \
+    -DNESRECOMP_BACKEND=cycle -DNESRECOMP_ENABLE_TRACE=OFF \
     -DNESRECOMP_ENABLE_NET=OFF -DNESRECOMP_GAME_VERSION="$version" \
     -DNESRECOMP_ROM="$rom" -DPython3_EXECUTABLE="$(command -v "$python")" "${cmake_args[@]}"

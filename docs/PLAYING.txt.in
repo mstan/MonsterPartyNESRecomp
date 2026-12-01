@@ -9,8 +9,8 @@ No game ROM is included.
 
 WIDESCREEN
 
-Open Mods > Display and enable Adaptive Widescreen. Aspect is the only setting:
-Fit follows your window; 16:9, 21:9 and 32:9 are also available. Enemies appear
+Widescreen is on by default and fits your window. Open Mods to choose 16:9,
+21:9 or 32:9, or turn it off for the original 4:3 picture. Enemies appear
 across the wider view, and the stage camera stops at level edges. The HUD and
 boss rooms stay centered.
 

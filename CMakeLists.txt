@@ -1,10 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(MonsterPartyRecomp VERSION 0.1.2 LANGUAGES C CXX)
 set(NESRECOMP_GAME_VERSION "${PROJECT_VERSION}" CACHE STRING "Game release version")
-set(NESRECOMP_BACKEND "cycle" CACHE STRING "Execution backend (cycle only)")
-if(NOT NESRECOMP_BACKEND STREQUAL "cycle")
-    message(FATAL_ERROR "Monster Party uses the cycle backend")
-endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)

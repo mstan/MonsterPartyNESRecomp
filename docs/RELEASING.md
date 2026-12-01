@@ -2,10 +2,9 @@
 
 1. Update the project/build versions and player instructions together.
 2. Build the Windows launcher with `tools/build.ps1`, then package with
-   `tools/package.ps1`. Keep the complete dependency set in the ZIP.
-3. Build Linux on the supported baseline and package with `tools/package-linux.sh`.
-   Use verified linuxdeploy/appimagetool binaries and upstream runtime notices.
-   Keep system graphics drivers and the C++ runtime outside the bundle.
+   `tools/make_release.ps1` (the engine's packager). Keep the complete dependency set in the ZIP.
+3. Build and package Linux on the supported baseline with `tools/build-linux.sh`
+   (the engine's AppImage build).
 4. Run the round matrix and real catalog checks from `tests/widescreen/validate.py`.
    Check Windows launcher screens with `tests/launcher.py` in an isolated runtime.
    Use `tests/linux_release.py` for AppImage gameplay comparisons, and
@@ -19,9 +18,8 @@
 7. Commit finished work, tag the version, and publish the two assets plus checksums.
    Verify the public tag, release links and downloaded asset hashes.
 
-Linux settings and game files live under `$XDG_DATA_HOME/MonsterParty`, defaulting
-to `~/.local/share/MonsterParty`. The AppImage refreshes only its owned runtime
-files and leaves user settings, saves and additional mods in place.
+On Linux the engine's AppImage keeps settings, saves and mod state beside the
+AppImage and refreshes only the pristine packages it ships.
 
 Clean disposable staging, extraction and test runtime directories after release.
 Preserve required evidence and owner playtest profiles, and record retained

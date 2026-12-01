@@ -33,6 +33,7 @@
 #include "cyc_session.h"
 #include "cyc_tcp.h"
 #include "cyc_video.h"
+#include "cyc_widescreen.h"
 #include "mod_function_hooks.h"
 #include "mod_runtime.h"
 #include "mod_savestate.h"
@@ -43,7 +44,7 @@
 
 #define R(a) cyc_mod_peek((uint16_t)(a))
 #define W(a, v) cyc_mod_poke((uint16_t)(a), (uint8_t)(v))
-#define WS_PACKAGE "monster-party.enhancement.widescreen"
+#define WS_PACKAGE "nesrecomp.widescreen"
 #define WS_PLUGIN "monster-party.widescreen"
 #define PF_LINES 192          /* playfield lines; the status bar follows */
 #define STUB 0x0700           /* scratch CPU RAM for isolated bank-mapping stubs */
@@ -688,9 +689,15 @@ void mp_ws_tcp_setup(void)
     cyc_tcp_register("ws_packets", "signed sprite pieces shown in the margins", tcp_packets);
 }
 
+/* The engine owns the Widescreen mod (cyc_widescreen.h); this is the hook. */
+static void apply_widescreen(void *ctx, bool on, const char *aspect)
+{
+    (void)ctx; (void)aspect;
+    if (on) activate(); else reset_mod();
+}
+static const CycWidescreen s_widescreen = { apply_widescreen, NULL };
 NES_MOD_CONSTRUCTOR(mp_register_widescreen)
 {
-    nes_mod_register_reset_callback(reset_mod);
-    nes_mod_register_activation_plugin(WS_PLUGIN, activate);
+    cyc_widescreen_register(&s_widescreen);
     for (int i = 0; i < H_COUNT; i++) nes_mod_register_function_entry_plugin(hook_ids[i], hook_addrs[i], hook);
 }

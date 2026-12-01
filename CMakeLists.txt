@@ -1,10 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 project(MonsterPartyRecomp VERSION 0.1.2 LANGUAGES C CXX)
 set(NESRECOMP_GAME_VERSION "${PROJECT_VERSION}" CACHE STRING "Game release version")
-set(NESRECOMP_BACKEND "cycle" CACHE STRING "Execution backend (cycle only)")
-if(NOT NESRECOMP_BACKEND STREQUAL "cycle")
-    message(FATAL_ERROR "Monster Party uses the cycle backend")
-endif()
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
@@ -39,7 +35,7 @@ nesrecomp_add_cycle_game(MonsterPartyRecomp
     GAME_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/game.toml"
     RECOMPILER "${NESRECOMP_HOST_COMPILER}"
     SEED_FILE "${NESRECOMP_CYCLE_SEEDS}"
-    MODS GAME_ID "monster-party-usa"
+    GAME_ID "monster-party-usa" WIDESCREEN
     HOST_EXTRAS src/mp_host.c src/mp_assist.c src/mp_widescreen.c src/mp_mods.c
     BOXART "${CMAKE_CURRENT_SOURCE_DIR}/assets/boxart.tga"
     PLAYERS 1 REGION NTSC)

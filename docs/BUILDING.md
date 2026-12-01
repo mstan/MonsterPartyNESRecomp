@@ -13,16 +13,17 @@ ROMs and generated game data must stay out of source control and release assets.
 
 ## Windows
 
-Install Visual Studio 2022 Community with the C++ workload and Python 3.12.
-The script uses Visual Studio's bundled CMake and Ninja.
+Install Visual Studio 2022 with the C++ workload, CMake 3.20+ and Python 3.11+.
+Both scripts call the engine's shared Windows build and packager
+(`nesrecomp/tools/build_cycle_windows.ps1`, `package_cycle_windows.ps1`).
 
 ```powershell
 .\tools\build.ps1 -BuildDir build-release
-.\tools\package.ps1 -BuildDir build-release -SkipBuild
+.\tools\make_release.ps1 -BuildDir build-release -SkipBuild
 ```
 
-Pass `-Rom` to use a ROM elsewhere. `-Trace` enables development tracing.
-The release packager requires a build with tracing disabled and launcher enabled.
+Pass `-Rom` to use a ROM elsewhere. The packager refuses a build whose version
+differs from `-ReleaseVersion` or that has the developer mod probes on.
 
 ## Linux
 
@@ -31,16 +32,13 @@ and OpenGL development libraries. For example, on Ubuntu 24.04:
 
 ```sh
 sudo apt install build-essential cmake ninja-build python3 libsdl2-dev libgl-dev
-bash tools/build-linux.sh --build build-linux
+bash tools/build-linux.sh --rom monsterparty.nes --version 0.1.2
 ```
 
-Use `--rom`, `--python`, `--jobs` and `--sdl2-prefix` to select local dependencies.
-The published x86-64 AppImage is built on Ubuntu 22.04 with SDL2 2.30.12, then
-tested on Ubuntu 24.04. `tools/package-linux.sh` packages an existing build using
-linuxdeploy, appimagetool and patchelf. Supply its build, fresh work directory,
-output filename, tool paths, Python interpreter and runtime-notices directory.
-It bundles SDL2 and uses the host graphics and C++ runtimes. It does not include
-a ROM.
+`tools/build-linux.sh` sources the engine's Linux build
+(`nesrecomp/tools/build_cycle_linux.sh`, the one every NES title uses): it builds
+and packages an AppImage under `release-linux/`, with pinned, SHA-256-checked
+linuxdeploy and appimagetool. It does not include a ROM.
 
 ## Working on the game
 

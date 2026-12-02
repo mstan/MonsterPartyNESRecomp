@@ -17,12 +17,15 @@ import cycstate
 
 CHEATS = 'monster-party.cheats.game-genie'
 RESTORE = 'monster-party.content.prototype-restoration'
-WIDE = 'monster-party.enhancement.widescreen'
+WIDE = 'nesrecomp.widescreen'  # the engine's Widescreen mod, staged beside the program
+BUILT = None  # <exe dir>/mods/packages, set by validate()
 BOOT = '0 -\n300 START\n306 -\n500 START\n506 -\n1010 START\n1016 -\n'
 
 
 def catalog(path, features, restoration=False, wide=False):
     shutil.copytree(ROOT / 'mods/preloaded/packages', path / 'packages', dirs_exist_ok=True)
+    if BUILT:
+        shutil.copytree(BUILT, path / 'packages', dirs_exist_ok=True)
     packages = {CHEATS: features}
     if restoration:
         packages[RESTORE] = {'restoration': {}}
@@ -166,4 +169,6 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--require-probes', action='store_true')
     parser.add_argument('--resume-boot', action='store_true')
-    validate(parser.parse_args())
+    arguments = parser.parse_args()
+    BUILT = arguments.exe.resolve().parent / 'mods' / 'packages'
+    validate(arguments)

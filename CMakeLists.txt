@@ -50,12 +50,7 @@ file(SHA256 "${_restoration_ips}" _restoration_sha)
 if(NOT _restoration_sha STREQUAL "c5eac2f185abeefd585235516a5dadc4ef2c271794dd4bdb6906bc82d04e52d8")
     message(FATAL_ERROR "Prototype Restoration IPS differs from Cubivore10's original patch")
 endif()
-file(READ "${_restoration_ips}" _restoration_hex HEX)
-string(REGEX REPLACE "(..)" "0x\\1," _restoration_values "${_restoration_hex}")
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/mp_restoration_patch.h"
-    "/* Prototype Restoration 1.0 by Cubivore10. See the mod's NOTICE.txt. */\nstatic const uint8_t mp_restoration_patch[] = {${_restoration_values}};\n")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_restoration_ips}")
-target_include_directories(MonsterPartyRecomp PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 add_custom_command(TARGET MonsterPartyRecomp POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded" "$<TARGET_FILE_DIR:MonsterPartyRecomp>/mods")

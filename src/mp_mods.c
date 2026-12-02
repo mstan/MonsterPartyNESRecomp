@@ -1,7 +1,8 @@
 /* Optional player mods for the verified USA cartridge. Native instructions
  * remain original; cheats use keyed hooks and bank-qualified data reads.
- * Prototype Restoration 1.0 is Cubivore10's unmodified IPS, embedded at build
- * time and applied only after CRC and compiled-code dependency checks. */
+ * Prototype Restoration 1.0 is Cubivore10's unmodified IPS, read from its
+ * installed package (never built into the program) and applied only after
+ * CRC and compiled-code dependency checks. */
 #include "mp_mods.h"
 #include "cyc_mod.h"
 #include "mod_function_hooks.h"
@@ -11,7 +12,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "mp_restoration_patch.h"
 
 #define CHEATS "monster-party.cheats.game-genie"
 #define RESTORE "monster-party.content.prototype-restoration"
@@ -136,9 +136,8 @@ static uint32_t crc32(const uint8_t *data, size_t size) {
     }
     return ~crc;
 }
-static int apply_ips(uint8_t *payload, size_t size) {
-    const uint8_t *ips = mp_restoration_patch;
-    size_t at = 5, end = sizeof mp_restoration_patch;
+static int apply_ips(const uint8_t *ips, size_t end, uint8_t *payload, size_t size) {
+    size_t at = 5;
     if (end < 8 || memcmp(ips, "PATCH", 5)) return 0;
     while (at + 3 <= end) {
         if (!memcmp(ips + at, "EOF", 3)) return at + 3 == end;
@@ -174,9 +173,18 @@ void mp_mods_power_on(void) {
         cyc_mod_copy_cart_payload(payload, size);
         uint32_t crc = crc32(payload, size);
         /* A soft restart may already have this exact data image. */
-        if (crc != 0x71DB905Bu && (crc != 0x02B9E7C2u || !apply_ips(payload, size) ||
-            crc32(payload, size) != 0x71DB905Bu || !cyc_mod_apply_cart_data_payload(payload, size))) {
-            free(payload); fail("Prototype Restoration failed its cartridge/code safety check.");
+        if (crc != 0x71DB905Bu) {
+            uint8_t *ips = NULL;
+            uint32_t ips_size = 0;
+            if (!nes_mod_read_package_file(RESTORE, "restoration.ips", &ips, &ips_size)) {
+                const char *why = nes_mod_runtime_last_error_c();
+                fprintf(stderr, "[Monster Party mods] %s\n", why && *why ? why : "restoration.ips is not installed");
+                free(payload); fail("Prototype Restoration's patch file is missing from its package.");
+            }
+            int ok = crc == 0x02B9E7C2u && apply_ips(ips, ips_size, payload, size) &&
+                     crc32(payload, size) == 0x71DB905Bu && cyc_mod_apply_cart_data_payload(payload, size);
+            nes_mod_runtime_free_blob_c(ips);
+            if (!ok) { free(payload); fail("Prototype Restoration failed its cartridge/code safety check."); }
         }
         free(payload);
         fprintf(stderr, "[Monster Party mods] Prototype Restoration 1.0 by Cubivore10\n");

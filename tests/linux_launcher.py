@@ -53,10 +53,10 @@ print(os.environ['PICKER_ROM'])
     (data/'saves/preservation.sav').write_bytes(b'player-save-sentinel')
     (data/'mods/user-preservation.txt').write_text('user-installed content\n', newline='\n')
     (data/'mods/state.toml').write_text('''[[package]]
-id = "monster-party.enhancement.widescreen"
+id = "nesrecomp.widescreen"
 version = "1.0.0"
 [[feature]]
-package_id = "monster-party.enhancement.widescreen"
+package_id = "nesrecomp.widescreen"
 id = "widescreen"
 enabled = true
 [feature.values]
